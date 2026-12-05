@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost Phones Finder - By Wabei Muyambango</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22Lost%20Phones%20Finder%22,%22short_name%22:%22LostFinder%22,%22display%22:%22standalone%22,%22background_color%22:%22%230b1220%22,%22theme_color%22:%22%230ea5e9%22}">
+<meta name="theme-color" content="#0ea5e9">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b1220;color:white}
+header{background:#0ea5e9;padding:14px;text-align:center}
+header h1{font-size:22px} header p{font-size:12px}
+.install{background:#FFD700;color:black;padding:12px;text-align:center;font-weight:bold}
+.install button{background:black;color:#FFD700;border:none;padding:9px 16px;border-radius:20px;font-weight:bold;margin-left:8px}
+.card{background:#16203a;margin:14px;padding:16px;border-radius:16px}
+input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #2a3a5f;background:#0b1220;color:white;outline:none}
+.btn{background:#0ea5e9;color:white;border:none;padding:14px;width:100%;border-radius:25px;font-weight:bold;font-size:16px;cursor:pointer}
+.btn-green{background:#22c55e} .btn-red{background:#ef4444} .btn-yellow{background:#FFD700;color:black}
+.hidden{display:none} .center{text-align:center} .small{font-size:12px;color:#94a3b8;line-height:1.5}
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a3a5f;font-size:14px}
+.mapbox{height:200px;border-radius:15px;overflow:hidden;margin:10px 0}
+.mapbox iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🗾 LOST PHONES FINDER</h1>
+<p>Provided by: Wabei Muyambango • Kitwe, Zambia 🇿🇲</p>
+</header>
+
+<!-- WHERE TO INSTALL -->
+<div class="install" id="installBar">
+📲 INSTALL THIS APP ON YOUR PHONE!
+<button onclick="installApp()">⬇️ INSTALL NOW</button>
+</div>
+<div class="card center small" id="installHelp">
+<b>How to Install (REAL):</b><br>
+<b>Android:</b> Tap ⋮ (3 dots in Chrome) → <b>Add to Home Screen</b> → Add<br>
+<b>iPhone:</b> Tap Share ⬆️ → <b>Add to Home Screen</b> → Add<br>
+After that it will look like a REAL app on your phone!
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+<div class="card">
+<h2 class="center">🔐 Sign In</h2>
+<p class="center small">Phone Number + Your Password</p>
+<input id="loginPhone" placeholder="📱 Phone Number e.g 0762408332" type="tel">
+<input id="loginPass" placeholder="🔑 Your Password" type="password">
+<button class="btn" onclick="login()">SIGN IN ➜</button>
+<p class="center small" style="margin-top:10px">First time? Just type phone + password and tap SIGN IN - account will be created.</p>
+</div>
+</div>
+
+<!-- TRACK -->
+<div id="trackScreen" class="hidden">
+<div class="card">
+<p>👋 Welcome, <b id="userPhone"></b> | <a href="#" onclick="logout()" style="color:#f87171">Logout</a></p>
+<h2>🔍 Find Lost Phone - REAL METHOD</h2>
+<p class="small">Put the Gmail that was ON the lost phone in BOTH boxes. They must match.</p>
+<label><b>1. Email of Lost Phone</b></label>
+<input id="email1" placeholder="Example: caleb@gmail.com" type="email">
+<label><b>2. Gmail of Lost Phone (Confirm)</b></label>
+<input id="email2" placeholder="Re-enter Gmail" type="email">
+<button class="btn" onclick="findReal()">🗾 OPEN REAL GOOGLE TRACKING ➜</button>
+<p class="small" style="margin-top:8px">This opens REAL Google Find My Device. You must sign in with the SAME Gmail that was on the lost phone. Google will show its REAL last location, even if OFF.</p>
+<button class="btn btn-green" style="margin-top:8px" onclick="openRealMap()">📍 OPEN REAL MAP - MY CURRENT LOCATION</button>
+<button class="btn btn-red" style="margin-top:8px" onclick="ringPhone()">🔔 RING LOST PHONE (Via Google)</button>
+</div>
+
+<div class="card">
+<h3>📍 REAL MAP - Kitwe, Zambia</h3>
+<div class="mapbox"><iframe src="https://www.google.com/maps?q=Kitwe,Zambia&output=embed"></iframe></div>
+<p class="small">This is a REAL Google Map. Tap the button above to see your REAL location on it.</p>
+</div>
+
+<div class="card">
+<h3>📖 If Phone Is OFF - REAL Steps:</h3>
+<p style="font-size:13px;line-height:1.7">
+1. Tap OPEN REAL GOOGLE TRACKING above<br>
+2. Sign in with Gmail of LOST phone<br>
+3. Google shows LAST location before switch off<br>
+4. Tap PLAY SOUND / LOCK / ERASE in Google<br>
+5. Call MTN/Airtel to block SIM<br>
+6. Give police IMEI (on phone box) + this location<br>
+</p>
+</div>
+
+<div class="card center" style="background:#FFD700;color:black">
+<b>App By Wabei Muyambango</b><br>
+Help / Gift: <b>0762408332</b><br>
+<button class="btn btn-green" style="margin-top:8px" onclick="window.open('https://wa.me/260762408332?text=Hi%20Wabei!%20I%20need%20help%20with%20Lost%20Phones%20Finder')">💬 WhatsApp Wabei</button>
+</div>
+</div>
+
+<script>
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt = e; });
+function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); }
+  else { alert("To Install:\n\nANDROID: Tap ⋮ in Chrome → Add to Home Screen → Add\n\nIPHONE: Tap Share → Add to Home Screen → Add\n\nThen you will see Lost Phones Finder icon on your phone like a REAL app!"); }
+}
+function login(){
+  let ph = document.getElementById('loginPhone').value.trim();
+  let pw = document.getElementById('loginPass').value.trim();
+  if(!ph || !pw){ alert("Put phone number AND password"); return; }
+  let sP = localStorage.getItem("lpf_phone"), sW = localStorage.getItem("lpf_pass");
+  if(sP && (ph!==sP || pw!==sW)){ alert("❌ Wrong phone or password!"); return; }
+  if(!sP){ localStorage.setItem("lpf_phone",ph); localStorage.setItem("lpf_pass",pw); }
+  document.getElementById('userPhone').innerText = ph;
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('trackScreen').classList.remove('hidden');
+}
+function logout(){ document.getElementById('trackScreen').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); }
+function findReal(){
+  let e1 = document.getElementById('email1').value.trim();
+  let e2 = document.getElementById('email2').value.trim();
+  if(!e1 || !e2){ alert("Fill BOTH boxes"); return; }
+  if(e1.toLowerCase() !== e2.toLowerCase()){ alert("❌ Emails don't match!"); return; }
+  if(!e1.includes("@")){ alert("Enter real Gmail like name@gmail.com"); return; }
+  alert("Opening REAL Google Find My Device...\n\nSign in with: " + e1 + "\nGoogle will show REAL last location.");
+  window.open("https://www.google.com/android/find", "_blank");
+}
+function openRealMap(){
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition((pos)=>{
+      let lat = pos.coords.latitude, lng = pos.coords.longitude;
+      window.open("https://www.google.com/maps/search/?api=1&query="+lat+","+lng, "_blank");
+    }, ()=>{ window.open("https://www.google.com/maps?q=Kitwe,Zambia", "_blank"); });
+  } else { window.open("https://www.google.com/maps?q=Kitwe,Zambia", "_blank"); }
+}
+function ringPhone(){ window.open("https://www.google.com/android/find", "_blank"); }
+</script>
+</body>
+</html>
